@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>연애 스타일 테스트</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #ffd6e8, #e0c3fc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: white;
+      width: 90%;
+      max-width: 500px;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    .option {
+      display: block;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 15px;
+      border: none;
+      background: #f3f3f3;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 15px;
+    }
+
+    .option:hover {
+      background: #ffd6e8;
+      transform: scale(1.03);
+    }
+
+    .progress {
+      margin-top: 15px;
+      font-size: 13px;
+      color: gray;
+    }
+
+    .result-title {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .big-type {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+
+    .restart {
+      margin-top: 20px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 15px;
+      background: #e0c3fc;
+      cursor: pointer;
+    }
+
+    .firework {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      animation: explode 0.8s ease-out forwards;
+    }
+
+    @keyframes explode {
+      from { transform: scale(1); opacity: 1; }
+      to { transform: scale(5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="app"></div>
+
+  <script>
+    const questions = [
+      {
+        question: "연인이 연락이 늦으면 나는?",
+        options: [
+          { text: "괜히 서운하다", type: "감성형" },
+          { text: "이유가 있겠지", type: "이성형" },
+          { text: "나도 내 할 일 한다", type: "독립형" },
+          { text: "바로 전화한다", type: "직진형" }
+        ]
+      },
+      {
+        question: "데이트 계획은?",
+        options: [
+          { text: "상대가 짜주면 좋다", type: "감성형" },
+          { text: "미리 꼼꼼히 계획", type: "이성형" },
+          { text: "즉흥이 최고", type: "직진형" },
+          { text: "각자 하고 싶은 거", type: "독립형" }
+        ]
+      },
+      {
+        question: "싸우면 나는?",
+        options: [
+          { text: "먼저 풀고 싶다", type: "감성형" },
+          { text: "논리적으로 해결", type: "이성형" },
+          { text: "시간이 필요하다", type: "독립형" },
+          { text: "바로 말하고 끝낸다", type: "직진형" }
+        ]
+      },
+      {
+        question: "연애에서 가장 중요한 건?",
+        options: [
+          { text: "감정 교류", type: "감성형" },
+          { text: "신뢰", type: "이성형" },
+          { text: "자유", type: "독립형" },
+          { text: "설렘", type: "직진형" }
+        ]
+      },
+      {
+        question: "기념일은?",
+        options: [
+          { text: "꼭 챙긴다", type: "감성형" },
+          { text: "의미만 있으면 충분", type: "이성형" },
+          { text: "굳이 안 챙겨도", type: "독립형" },
+          { text: "이벤트 크게 한다", type: "직진형" }
+        ]
+      }
+    ];
+
+    const results = {
+      감성형: {
+        desc: "따뜻하고 공감 능력이 뛰어난 스타일 💕",
+        match: "직진형 — 적극적으로 표현해주는 사람"
+      },
+      이성형: {
+        desc: "차분하고 신뢰를 중요시하는 스타일 📘",
+        match: "감성형 — 감정을 채워주는 사람"
+      },
+      독립형: {
+        desc: "자유롭고 자기 시간이 중요한 스타일 🌿",
+        match: "이성형 — 안정감을 주는 사람"
+      },
+      직진형: {
+        desc: "솔직하고 표현이 적극적인 스타일 🔥",
+        match: "감성형 — 반응을 잘해주는 사람"
+      }
+    };
+
+    let step = 0;
+    let answers = [];
+
+    const app = document.getElementById("app");
+
+    function renderQuestion() {
+      const q = questions[step];
+      app.innerHTML = `<h2>${q.question}</h2>`;
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerText = opt.text;
+        btn.onclick = () => selectAnswer(opt.type);
+        app.appendChild(btn);
+      });
+      const progress = document.createElement("div");
+      progress.className = "progress";
+      progress.innerText = `${step + 1} / ${questions.length}`;
+      app.appendChild(progress);
+    }
+
+    function selectAnswer(type) {
+      answers.push(type);
+      step++;
+      if (step < questions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      const counts = {};
+      answers.forEach(a => counts[a] = (counts[a] || 0) + 1);
+      const finalType = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+
+      app.innerHTML = `
+        <div class="result-title">당신의 연애 스타일은</div>
+        <div class="big-type">${finalType}</div>
+        <p>${results[finalType].desc}</p>
+        <p><strong>잘 맞는 스타일:</strong> ${results[finalType].match}</p>
+        <button class="restart" onclick="restart()">다시 하기</button>
+      `;
+
+      for (let i = 0; i < 20; i++) {
+        const fw = document.createElement("div");
+        fw.className = "firework";
+        fw.style.background = `hsl(${Math.random()*360},100%,60%)`;
+        fw.style.top = Math.random() * 100 + "%";
+        fw.style.left = Math.random() * 100 + "%";
+        app.appendChild(fw);
+        setTimeout(() => fw.remove(), 800);
+      }
+    }
+
+    function restart() {
+      step = 0;
+      answers = [];
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
